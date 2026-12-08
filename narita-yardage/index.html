@@ -73,12 +73,12 @@ button,input{font:inherit}
 .top h1{display:flex;justify-content:space-between;align-items:center}.helpb{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;border-radius:14px;font-size:12px;font-weight:700;padding:3px 10px;min-height:30px;opacity:1}
 .ov.top2{align-items:flex-start;overflow:auto;z-index:21}
 .hp ol{margin:0;padding:0;list-style:none;counter-reset:n}
-.hp li{counter-increment:n;position:relative;padding:8px 0 8px 34px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
-.hp li:first-child{border-top:0}
-.hp li::before{content:counter(n);position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;background:#0f4a33;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
-.hp li b{display:block;font-size:15px}
+.hp ol li{counter-increment:n;position:relative;padding:8px 0 8px 34px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.hp ol li:first-child{border-top:0}
+.hp ol li::before{content:counter(n);position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;background:#0f4a33;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.hp ol li b{display:block;font-size:15px}
 .hp .tip{font-size:13px;color:var(--mut);background:var(--g2);border-radius:8px;padding:8px 10px;margin:10px 0 0;line-height:1.55}
-.hp .go{margin-top:12px}
+.hp .go{margin-top:12px}.hp .gsp{margin:10px 0 0;border:1.5px solid #2f9a4f;border-radius:10px;padding:10px 12px;background:light-dark(#f1f9f1,#16301f)}.hp .gsp>b{font-size:15px}.hp .gsp p{margin:4px 0;font-size:13.5px;line-height:1.55}.hp .gsp ul{margin:6px 0;padding-left:1.2em;list-style:disc;font-size:13.5px;line-height:1.55}.hp .gsp li b{display:inline}.hp .gs2{color:var(--mut)}
 </style>
 <div class="ov top2" id="hv"><div class="ovc hp"><h2>使い方</h2><p>①は最初の1回だけ。②〜⑥を1ホールごとに繰り返します。</p><ol>
 <li><b>ティーを選ぶ</b>最初に今日のティーを選択。後から画面下の「ティー：○○（変更）」で変えられます。</li>
@@ -87,7 +87,12 @@ button,input{font:inherit}
 <li><b>ボール位置を置く</b>打った後、ホール図左下の「📍 現在地」を押すとGPSで自動で置けます。手動なら「ボール位置」を選んで実際の位置をタップ。間違えたらタップし直せばOK。</li>
 <li><b>セカンドショットの距離を入れる</b>着地点が点線の円で出ます。「セカンド着地点」を選ぶと、地図タップで円を動かせます。</li>
 <li><b>スコアを付けて次へ</b>「スコア・メモ」タブで打数・パットを入れ「次のホールへ」。上の ‹ › でも移動できます。</li>
-</ol><div class="tip">ホール図右下の「拡大」で大きく表示。グリーンの色は傾斜の強さ、矢印は下る向き。<br>「📍 現在地」を使うには、iPhoneの「設定」→「プライバシーとセキュリティ」→「位置情報サービス」をオンにし、「Safariのウェブサイト」を「このAppの使用中」（正確な位置情報もオン）にしてください。<br>この説明は右上の「？ 使い方」でいつでも見られます。</div>
+</ol><div class="gsp"><b>⛳ こだわりの「グリーン傾斜」</b><p>全18ホール、コースメモに書かれた傾斜の数値をもとに、グリーン面を1面ずつ再現しました。寄せとパットの前に、ぜひ「グリーン」タブを開いてください。</p><ul>
+<li><b>色</b>：傾斜の強さ。緑は平ら、黄・橙・赤ほど強い（3.5°以上は赤）</li>
+<li><b>矢印</b>：ボールが転がる下りの向き</li>
+<li><b>青い範囲</b>：今日のピンに対して、次のパットが「平らで真っすぐ」「上り」になる落としどころ（ピンから7ヤード以内）。濃い点がいちばんのおすすめ</li>
+<li><b>このピンの攻め方</b>：どこに外すと危ないか、どこに付ければ楽かを文章で表示</li>
+</ul><p class="gs2">使い方：カートナビのピン位置をグリーン図でタップ → 色・矢印・青い範囲を見て、2打目やアプローチの狙いを決める。</p></div><div class="tip">ホール図右下の「拡大」で大きく表示。<br>「📍 現在地」を使うには、iPhoneの「設定」→「プライバシーとセキュリティ」→「位置情報サービス」をオンにし、「Safariのウェブサイト」を「このAppの使用中」（正確な位置情報もオン）にしてください。<br>この説明は右上の「？ 使い方」でいつでも見られます。</div>
 <button class="go" id="helpX">はじめる</button></div></div>
 <div class="ov top2" id="mq"><div class="ovc"><h2 id="mqH">メモを追加</h2><p>このスマホだけに保存されます。内容から、ティーショット・セカンド・グリーンなど表示する場面を自動で判断します。</p><textarea id="mqTx" rows="3" maxlength="120" placeholder="例：右のバンカーは越えない／グリーン奥は下り"></textarea><div class="nb"><button id="mqC">やめる</button><button class="sv" id="mqS">保存</button></div></div></div>
 <div class="ov" id="ov"><div class="ovc"><h2>今日のティーを選択</h2><p>選んだティーに合わせて、ティーからの距離を換算します（全ホール共通）。</p><div class="tees" id="tees"></div></div></div>
