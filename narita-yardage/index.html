@@ -630,6 +630,7 @@ window.gpsApply=(la,lo,acc)=>{const g=GPS_GREENS[GPS_MAP[st.hole]][0],cl=Math.co
   along=best.s/0.9144;side=best.lat/0.9144}
  else{const br=((-(H.COMP||[0,0,0])[2])%360+360)%360*Math.PI/180;along=-(me[0]*Math.sin(br)+me[1]*Math.cos(br))/0.9144;side=(me[0]*Math.cos(br)-me[1]*Math.sin(br))/0.9144}
  if(along>TB+80||along<-60||Math.abs(side)>90){msg('このホールから離れています（グリーン中心まで約'+Math.round(dist)+'yd）');return}
+ if(HPAR(st.hole)==3){msg('現在地からグリーン中心まで直線 約'+Math.round(dist)+'yd'+(acc?'（GPS誤差 ±'+Math.round(acc/0.9144)+'yd）':''));return}
  st.tm='ball';st.tg=null;st.bd=Math.max(1,Math.round(along-GD/2));st.bl=Math.round(side);all();
  msg('現在地をボールに反映：グリーン中心まで直線 約'+Math.round(dist)+'yd'+(acc?'（GPS誤差 ±'+Math.round(acc/0.9144)+'yd）':''))};
 b.addEventListener('click',e=>{e.stopPropagation();msg('現在地を取得中…');navigator.geolocation.getCurrentPosition(p=>gpsApply(p.coords.latitude,p.coords.longitude,p.coords.accuracy),er=>msg(er.code==1?'位置情報の利用が許可されていません。端末の設定で許可してください':'現在地を取得できませんでした。もう一度押してください'),{enableHighAccuracy:true,timeout:15000,maximumAge:5000})});
