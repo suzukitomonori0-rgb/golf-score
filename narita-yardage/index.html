@@ -211,7 +211,7 @@ button,input{font:inherit}
     <h2>このピンの攻め方</h2>
     <ul class="adv" id="adv"></ul>
     <button class="teelink" id="pinC">ピンをセンターに戻す</button>
-    <p class="hint">青い円の優先順：①フラットな真っすぐ ②フラットなスライス・フック ③上りの真っすぐ（フラット＝傾斜1.3°未満、上りは左右30°までの範囲を許容）<br>傾斜の数値はメモのとおり。矢印の向きと色の広がりは写真からの概算です。グリッドは5ヤード。</p>
+    <p class="hint">青い円の優先順：①フラットな真っすぐ ②フラットなスライス・フック ③上りの真っすぐ（フラット＝傾斜1.3°未満、上りは左右30°までの範囲を許容）。ピンから7ヤード以内で条件に合う範囲を表示<br>傾斜の数値はメモのとおり。矢印の向きと色の広がりは写真からの概算です。グリッドは5ヤード。</p>
   </div>
 </div></section>
 
@@ -437,10 +437,10 @@ function evalPt(l,d){const pd=st.pd,pl=st.pl,FLAT=1.3,r=Math.hypot(l-pl,d-pd);
 let _lv=null,_lk='';
 function leave(){const key=st.hole+':'+st.pd+','+st.pl+','+SL.map(p=>p[3]).join();if(_lk==key)return _lv;
  const pd=st.pd,pl=st.pl;let best=null;
- for(const r of [2,2.5,3,3.5])for(let k=0;k<24;k++){const t=k*15*Math.PI/180,l=pl+Math.sin(t)*r,d=pd+Math.cos(t)*r;if(!inGreen(l,-d))continue;const c=evalPt(l,d);if(!best||c.tier<best.tier||(c.tier==best.tier&&c.score<best.score))best=c}
+ const RMAX=7;for(let r=2;r<=RMAX;r+=.5)for(let k=0;k<24;k++){const t=k*15*Math.PI/180,l=pl+Math.sin(t)*r,d=pd+Math.cos(t)*r;if(!inGreen(l,-d))continue;const c=evalPt(l,d);if(!best||c.tier<best.tier||(c.tier==best.tier&&c.score+c.r*.04<best.score+best.r*.04))best=c}
  if(!best)best={p:[pl,-pd],tier:4,v:0,along:0,cross:0,r:0,dir:180};
  const zone=[];
- for(let l=pl-4.5;l<=pl+4.5;l+=.5)for(let d=pd-4.5;d<=pd+4.5;d+=.5){const r=Math.hypot(l-pl,d-pd);if(r<1.2||r>4.5||!inGreen(l,-d))continue;const c=evalPt(l,d);if(best.tier<4?c.tier<=best.tier:c.score<=best.score+.4)zone.push(c)}
+ for(let l=pl-RMAX;l<=pl+RMAX;l+=.5)for(let d=pd-RMAX;d<=pd+RMAX;d+=.5){const r=Math.hypot(l-pl,d-pd);if(r<1.2||r>RMAX||!inGreen(l,-d))continue;const c=evalPt(l,d);if(best.tier<4?c.tier<=best.tier:c.score<=best.score+.4)zone.push(c)}
  best.zone=zone;best.rmin=zone.length?Math.round(Math.min(...zone.map(z=>z.r))):best.r;best.rmax=zone.length?Math.round(Math.max(...zone.map(z=>z.r))):best.r;
  _lk=key;_lv=best;return best}
 function pinLayer(detail){
