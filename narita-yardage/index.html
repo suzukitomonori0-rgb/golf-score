@@ -210,7 +210,7 @@ button,input{font:inherit}
     <h2>このピンの攻め方</h2>
     <ul class="adv" id="adv"></ul>
     <button class="teelink" id="pinC">ピンをセンターに戻す</button>
-    <p class="hint">青い円の優先順：①フラットな真っすぐ ②フラットなスライス・フック ③上りの真っすぐ（フラット＝傾斜1.3°未満、上りは左右30°までの範囲を許容）。ピンから7ヤード以内で条件に合う範囲を表示<br>傾斜の数値はメモのとおり。矢印の向きと色の広がりは写真からの概算です。グリッドは5ヤード。</p>
+    <p class="hint">青い範囲の優先順：①フラットな真っすぐ ②フラットなスライス・フック ③上りの真っすぐ ④下りの真っすぐ ⑤上りのスライス・フック ⑥下りのスライス・フック（フラット＝傾斜1.3°未満、真っすぐ＝左右約30°以内）。ピンから7ヤード以内で条件に合う範囲を表示<br>傾斜の数値はメモのとおり。矢印の向きと色の広がりは写真からの概算です。グリッドは5ヤード。</p>
   </div>
 </div></section>
 
@@ -439,15 +439,15 @@ const inGreen=(l,y)=>{let c=false;for(let i=0,j=GO.length-1;i<GO.length;j=i++){c
 function evalPt(l,d){const pd=st.pd,pl=st.pl,FLAT=1.3,r=Math.hypot(l-pl,d-pd);
  const ul=(pl-l)/r,ud=(pd-d)/r;let Sl=0,Sd=0;[0,.5,1].forEach(f=>{const q=slopeAt(d+(pd-d)*f,l+(pl-l)*f),aa=q.a*Math.PI/180;Sl+=Math.sin(aa)*q.v/3;Sd+=Math.cos(aa)*q.v/3});
  const v=Math.hypot(Sl,Sd),along=-(Sl*ul+Sd*ud),cross=Sl*ud-Sd*ul;let tier,score;
- if(v<FLAT&&Math.abs(cross)<.5){tier=1;score=v}else if(v<FLAT){tier=2;score=v}else if(along>0&&Math.abs(cross)<.5*v){tier=3;score=Math.abs(cross)+r*.05}else{tier=4;score=-(along-Math.abs(cross))}
+ const ST=Math.abs(cross)<.5*v;if(v<FLAT&&Math.abs(cross)<.5){tier=1;score=v}else if(v<FLAT){tier=2;score=v}else if(along>0&&ST){tier=3;score=Math.abs(cross)+r*.05}else if(along<=0&&ST){tier=4;score=-along+Math.abs(cross)}else if(along>0){tier=5;score=Math.abs(cross)}else{tier=6;score=v}
  return{p:[l,-d],tier,score,v,along,cross,r,dir:(Math.atan2(l-pl,d-pd)*180/Math.PI+360)%360}}
 let _lv=null,_lk='';
 function leave(){const key=st.hole+':'+st.pd+','+st.pl+','+SL.map(p=>p[3]).join();if(_lk==key)return _lv;
  const pd=st.pd,pl=st.pl;let best=null;
  const RMAX=7;for(let r=2;r<=RMAX;r+=.5)for(let k=0;k<24;k++){const t=k*15*Math.PI/180,l=pl+Math.sin(t)*r,d=pd+Math.cos(t)*r;if(!inGreen(l,-d))continue;const c=evalPt(l,d);if(!best||c.tier<best.tier||(c.tier==best.tier&&c.score+c.r*.04<best.score+best.r*.04))best=c}
- if(!best)best={p:[pl,-pd],tier:4,v:0,along:0,cross:0,r:0,dir:180};
+ if(!best)best={p:[pl,-pd],tier:6,v:0,along:0,cross:0,r:0,dir:180};
  const zone=[];
- for(let l=pl-RMAX;l<=pl+RMAX;l+=.5)for(let d=pd-RMAX;d<=pd+RMAX;d+=.5){const r=Math.hypot(l-pl,d-pd);if(r<1.2||r>RMAX||!inGreen(l,-d))continue;const c=evalPt(l,d);if(best.tier<4?c.tier<=best.tier:c.score<=best.score+.4)zone.push(c)}
+ for(let l=pl-RMAX;l<=pl+RMAX;l+=.5)for(let d=pd-RMAX;d<=pd+RMAX;d+=.5){const r=Math.hypot(l-pl,d-pd);if(r<1.2||r>RMAX||!inGreen(l,-d))continue;const c=evalPt(l,d);if(best.tier<=3?c.tier<=best.tier:(c.tier==best.tier&&c.score<=best.score+.35))zone.push(c)}
  best.zone=zone;best.rmin=zone.length?Math.round(Math.min(...zone.map(z=>z.r))):best.r;best.rmax=zone.length?Math.round(Math.max(...zone.map(z=>z.r))):best.r;
  _lk=key;_lv=best;return best}
 function pinLayer(detail){
@@ -578,9 +578,9 @@ function green(){
  $('#green').innerHTML=greenLayer('gc2',.5,true)+pinLayer(true)+`<g transform="scale(.32)">${compass(-42,-(GD+2.4)/.32,4.6,H.GCOMP)}</g>`+`<text x="0" y="3.6" font-size="1.2" text-anchor="middle" fill="currentColor" opacity=".7">手前（フェアウェイ側）</text>`;
  const s=slopeAt(st.pd,st.pl),a=[];
  a.push(`ピン周りは<b>${dirTxt(s.a)}</b>へ下る傾斜（約${s.v.toFixed(1)}°）`);
- const L=leave(),side=L.cross>0?'スライス':'フック',kind=L.tier==1?'フラットな真っすぐ':L.tier==2?`フラットな${side}ライン`:L.tier==3?'上りの真っすぐ':(L.along>0?`上りの${side}ライン`:`下りの${side}ライン`);
+ const L=leave(),side=L.cross>0?'スライス':'フック',kind=['','フラットな真っすぐ',`フラットな${side}ライン`,'上りの真っすぐ','下りの真っすぐ',`上りの${side}ライン`,`下りの${side}ライン`][L.tier];
  a.push(`理想はピンの<b>${dirTxt(L.dir)}側 約${L.rmin}〜${L.rmax}ヤード</b>の青い範囲。<b>${kind}</b>が残る（傾斜 約${L.v.toFixed(1)}°）。濃い点がいちばんのおすすめ`);
- if(L.tier>=3)a.push('ピンの近くにフラットな場所がないため、次善の上りラインを優先しています');
+ if(L.tier>=3)a.push(['','','','ピンの近くにフラットな場所がないため、上りの真っすぐを優先しています','ピンの近くにフラットな場所も上りの真っすぐもないため、下りの真っすぐを優先しています。タッチを合わせて','真っすぐのラインが取れないため、曲がりの小さい上りラインを優先しています','下りの曲がるラインしか残らない難しいピンです。無理せず2パットを優先'][L.tier]);
  a.push(`<b>${dirTxt(s.a+180)}側</b>（ピンより上）に外すと${s.v>=2.5?'かなり速い':'速い'}下りのパット`);
 [...memosFor('app'),...memosFor('green')].forEach(n=>a.push(`<span class="memo">メモ：${esc(n.t)}</span>`));
  if(st.pd<=5)a.push('手前の段（3ヤード付近）にかかるピン。ショートすると戻される');
