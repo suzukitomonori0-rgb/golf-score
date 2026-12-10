@@ -81,8 +81,8 @@ button,input{font:inherit}
 .hp .go{margin-top:12px}.hp .hph{font-size:14px;margin:14px 0 2px;color:#0f4a33;border-bottom:2px solid #0f4a33;padding-bottom:2px}.hp ol.c2{counter-reset:n 1}.hp .sm{font-size:12.5px;color:#1e7a3f;font-weight:700}.hp .gsp p b{display:inline}.hp .gsp{margin:10px 0 0;border:1.5px solid #2f9a4f;border-radius:10px;padding:10px 12px;background:light-dark(#f1f9f1,#16301f)}.hp .gsp>b{font-size:15px}.hp .gsp p{margin:4px 0;font-size:13.5px;line-height:1.55}.hp .gsp ul{margin:6px 0;padding-left:1.2em;list-style:disc;font-size:13.5px;line-height:1.55}.hp .gsp li b{display:inline}.hp .gs2{color:var(--mut)}
 </style>
 <div class="ov top2" id="hv"><div class="ovc hp"><h2>使い方</h2>
-<div class="gsp"><b>⛳ このアプリのウリ：ピンに合わせた「落としどころ」の自動提案</b><p>全18ホール、コースメモの傾斜の数値からグリーン面を1面ずつ再現。今日のピン位置を入れるだけで、<b>次のパットが「平らで真っすぐ」「上り」になる場所</b>を青い範囲で示し、2打目・アプローチの狙いが決まります。</p><ul>
-<li><b>青い範囲</b>：ピンから7ヤード以内の落としどころ。濃い点がいちばんのおすすめ</li>
+<div class="gsp"><b>⛳ このアプリのウリ：ピンに合わせた「落としどころ」の自動提案</b><p>全18ホール、コースメモの傾斜の数値からグリーン面を1面ずつ再現。今日のピン位置を入れるだけで、<b>次のパットが「平らで真っすぐ」「上り」になる場所</b>を色分けで示し、2打目・アプローチの狙いが決まります。</p><ul>
+<li><b>色分けの範囲</b>：ピンから7ヤード以内の落としどころ。<span style="color:#1747a6">●</span>フラット真っすぐ <span style="color:#4f86e0">●</span>フラット曲がり <span style="color:#3aa76d">●</span>上り真っすぐ の順におすすめ。薄い<span style="color:#e39a2e">●</span>下り真っすぐは「外すならここまで」。濃い点がいちばんのおすすめ</li>
 <li><b>このピンの攻め方</b>：外すと危ない所、付ければ楽な所を文章で表示</li>
 <li><b>色・矢印</b>：傾斜の強さ（緑は平ら〜赤は3.5°以上）と下りの向き</li>
 </ul></div>
@@ -210,7 +210,7 @@ button,input{font:inherit}
     <h2>このピンの攻め方</h2>
     <ul class="adv" id="adv"></ul>
     <button class="teelink" id="pinC">ピンをセンターに戻す</button>
-    <p class="hint">青い範囲の優先順：①フラットな真っすぐ ②フラットなスライス・フック ③上りの真っすぐ ④下りの真っすぐ ⑤上りのスライス・フック ⑥下りのスライス・フック（フラット＝傾斜1.3°未満、真っすぐ＝左右約30°以内）。ピンから7ヤード以内で条件に合う範囲を表示<br>傾斜の数値はメモのとおり。矢印の向きと色の広がりは写真からの概算です。グリッドは5ヤード。</p>
+    <p class="hint">落としどころの色分け：<span style="color:#1747a6">●</span>①フラットな真っすぐ <span style="color:#4f86e0">●</span>②フラットなスライス・フック <span style="color:#3aa76d">●</span>③上りの真っすぐ <span style="color:#e39a2e;opacity:.6">●</span>④下りの真っすぐ（薄色＝外すならここまで）。①〜④がないピンでは⑤上りのスライス・フック ⑥下りのスライス・フックの順で表示（フラット＝傾斜1.3°未満、真っすぐ＝左右約30°以内）。ピンから7ヤード以内で条件に合う範囲を表示<br>傾斜の数値はメモのとおり。矢印の向きと色の広がりは写真からの概算です。グリッドは5ヤード。</p>
   </div>
 </div></section>
 
@@ -447,12 +447,13 @@ function leave(){const key=st.hole+':'+st.pd+','+st.pl+','+SL.map(p=>p[3]).join(
  const RMAX=7;for(let r=2;r<=RMAX;r+=.5)for(let k=0;k<24;k++){const t=k*15*Math.PI/180,l=pl+Math.sin(t)*r,d=pd+Math.cos(t)*r;if(!inGreen(l,-d))continue;const c=evalPt(l,d);if(!best||c.tier<best.tier||(c.tier==best.tier&&c.score+c.r*.04<best.score+best.r*.04))best=c}
  if(!best)best={p:[pl,-pd],tier:6,v:0,along:0,cross:0,r:0,dir:180};
  const zone=[];
- for(let l=pl-RMAX;l<=pl+RMAX;l+=.5)for(let d=pd-RMAX;d<=pd+RMAX;d+=.5){const r=Math.hypot(l-pl,d-pd);if(r<1.2||r>RMAX||!inGreen(l,-d))continue;const c=evalPt(l,d);if(best.tier<=3?c.tier<=best.tier:(c.tier==best.tier&&c.score<=best.score+.35))zone.push(c)}
- best.zone=zone;best.rmin=zone.length?Math.round(Math.min(...zone.map(z=>z.r))):best.r;best.rmax=zone.length?Math.round(Math.max(...zone.map(z=>z.r))):best.r;
+ for(let l=pl-RMAX;l<=pl+RMAX;l+=.5)for(let d=pd-RMAX;d<=pd+RMAX;d+=.5){const r=Math.hypot(l-pl,d-pd);if(r<1.2||r>RMAX||!inGreen(l,-d))continue;const c=evalPt(l,d);if(best.tier<=4?c.tier<=4:(c.tier==best.tier&&c.score<=best.score+.35))zone.push(c)}
+ best.zone=zone;const zb=zone.filter(z=>z.tier==best.tier);best.rmin=zb.length?Math.round(Math.min(...zb.map(z=>z.r))):best.r;best.rmax=zb.length?Math.round(Math.max(...zb.map(z=>z.r))):best.r;
  _lk=key;_lv=best;return best}
+const ZC=['','#1747a6','#4f86e0','#3aa76d','#e39a2e'];
 function pinLayer(detail){
  const s=slopeAt(st.pd,st.pl),x=st.pl,y=-st.pd,k=detail?1:2;let h='';
- if(detail){const B=leave(),L=B.p;h+=`<g opacity=".6"><g fill="#2160c4">${B.zone.map(z=>`<circle cx="${z.p[0]}" cy="${z.p[1]}" r=".56"/>`).join('')}</g><g fill="#d6e6fb">${B.zone.map(z=>`<circle cx="${z.p[0]}" cy="${z.p[1]}" r=".44"/>`).join('')}</g></g>`+`<line x1="${L[0]}" y1="${L[1]}" x2="${x}" y2="${y}" stroke="#2160c4" stroke-width=".22" stroke-dasharray=".5 .35"/><circle cx="${L[0]}" cy="${L[1]}" r=".45" fill="#2160c4"/>`}
+ if(detail){const B=leave(),L=B.p;h+=`<g>${B.zone.slice().sort((a,b)=>b.tier-a.tier).map(z=>`<circle cx="${z.p[0]}" cy="${z.p[1]}" r=".5" fill="${ZC[z.tier]||'#2160c4'}" opacity="${z.tier==4?.3:.72}"/>`).join('')}</g>`+`<line x1="${L[0]}" y1="${L[1]}" x2="${x}" y2="${y}" stroke="#2160c4" stroke-width=".22" stroke-dasharray=".5 .35"/><circle cx="${L[0]}" cy="${L[1]}" r=".45" fill="#2160c4"/>`}
  h+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-3.4*k}" stroke="#14211a" stroke-width="${.2*k}"/><polygon points="${x},${y-3.4*k} ${x+1.8*k},${y-2.8*k} ${x},${y-2.2*k}" fill="#d23b2b"/><circle cx="${x}" cy="${y}" r="${.45*k}" fill="#fff" stroke="#14211a" stroke-width="${.15*k}"/>`;
  return h;
 }
@@ -579,7 +580,8 @@ function green(){
  const s=slopeAt(st.pd,st.pl),a=[];
  a.push(`ピン周りは<b>${dirTxt(s.a)}</b>へ下る傾斜（約${s.v.toFixed(1)}°）`);
  const L=leave(),side=L.cross>0?'スライス':'フック',kind=['','フラットな真っすぐ',`フラットな${side}ライン`,'上りの真っすぐ','下りの真っすぐ',`上りの${side}ライン`,`下りの${side}ライン`][L.tier];
- a.push(`理想はピンの<b>${dirTxt(L.dir)}側 約${L.rmin}〜${L.rmax}ヤード</b>の青い範囲。<b>${kind}</b>が残る（傾斜 約${L.v.toFixed(1)}°）。濃い点がいちばんのおすすめ`);
+ a.push(`理想はピンの<b>${dirTxt(L.dir)}側 約${L.rmin}〜${L.rmax}ヤード</b>。<b>${kind}</b>が残る（傾斜 約${L.v.toFixed(1)}°）。濃い点がいちばんのおすすめ`);
+ {const nm=['','①フラット真っすぐ','②フラット曲がり','③上り真っすぐ','④下り真っすぐ'],parts=[];for(let t=1;t<=4;t++){const zt=L.zone.filter(z=>z.tier==t);if(!zt.length)continue;let sx=0,sy=0;zt.forEach(z=>{sx+=Math.sin(z.dir*Math.PI/180);sy+=Math.cos(z.dir*Math.PI/180)});const dd=(Math.atan2(sx,sy)*180/Math.PI+360)%360;parts.push(`<span style="color:${ZC[t]};font-weight:700">●</span>${nm[t]}＝ピンの${dirTxt(dd)}側${t==4?'（外すならここまで）':''}`)}if(parts.length)a.push('<b>色分け</b><br>'+parts.join('<br>'))}
  if(L.tier>=3)a.push(['','','','ピンの近くにフラットな場所がないため、上りの真っすぐを優先しています','ピンの近くにフラットな場所も上りの真っすぐもないため、下りの真っすぐを優先しています。タッチを合わせて','真っすぐのラインが取れないため、曲がりの小さい上りラインを優先しています','下りの曲がるラインしか残らない難しいピンです。無理せず2パットを優先'][L.tier]);
  a.push(`<b>${dirTxt(s.a+180)}側</b>（ピンより上）に外すと${s.v>=2.5?'かなり速い':'速い'}下りのパット`);
 [...memosFor('app'),...memosFor('green')].forEach(n=>a.push(`<span class="memo">メモ：${esc(n.t)}</span>`));
