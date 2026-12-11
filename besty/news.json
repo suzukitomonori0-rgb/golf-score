@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-11T12:20:00+09:00",
+  "items": [
+    {"id": "2026-kouhaku", "kind": "TV・配信", "title": "NHK「第77回NHK紅白歌合戦」BE:FIRST 出場", "date": "2026-12-31", "deadline": "", "url": "https://befirst.tokyo/media/tv/261231-kouhaku/", "note": "NHK", "posted": "2026-11-13"},
+    {"id": "2027-dome-tokyo", "kind": "ライブ", "title": "5th Anniversary DOME TOUR 2027 東京ドーム（1/11・1/12）", "date": "2027-01-11", "deadline": "", "url": "https://befirst.tokyo/news/", "note": "東京ドーム", "posted": "2026-05-18"},
+    {"id": "2027-dome-fukuoka", "kind": "ライブ", "title": "5th Anniversary DOME TOUR 2027 福岡（2/13・2/14）", "date": "2027-02-13", "deadline": "", "url": "https://befirst.tokyo/news/", "note": "みずほPayPayドーム福岡", "posted": "2026-05-18"},
+    {"id": "2027-dome-saitama", "kind": "ライブ", "title": "5th Anniversary DOME TOUR 2027 埼玉（3/6・3/7）", "date": "2027-03-06", "deadline": "", "url": "https://befirst.tokyo/news/", "note": "ベルーナドーム", "posted": "2026-05-18"}
+  ]
+}
