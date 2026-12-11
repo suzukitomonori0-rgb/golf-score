@@ -46,15 +46,14 @@ html{background:var(--bg)}body.hasw{background:transparent}
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .logo{font-weight:900;font-size:18px}
-.hero{position:relative;overflow:hidden;background:var(--oshi);color:var(--oshi-ink);border-radius:22px;padding:22px 20px 20px}
-.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.14)}
-.hero::before{content:"";position:absolute;left:0;right:0;bottom:64px;border-top:2px dashed rgba(255,255,255,.45)}
-.hero>*{position:relative;z-index:1}.hero .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.hero .shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55))}
-.hero .who{font-size:13px;font-weight:700;opacity:.9}
-.hero .big{font-size:clamp(52px,16vw,76px);font-weight:900;line-height:1;margin:6px 0 2px;letter-spacing:-.02em}
-.hero .big small{font-size:18px;margin-left:4px}
-.hero .cap{font-size:14px;font-weight:700}
-.hero .foot{display:flex;justify-content:space-between;gap:8px;margin-top:30px;font-size:13px;font-weight:700}
+.hero{position:relative;overflow:hidden;background:var(--oshi);color:var(--oshi-ink);border-radius:16px;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero>*{position:relative;z-index:1}.hero .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.hero .shade{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.15))}
+.hero .who{grid-column:1/-1;font-size:12px;font-weight:700;opacity:.9}
+.hero .big{font-size:clamp(30px,9vw,40px);font-weight:900;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.hero .big small{font-size:14px;margin-left:2px}
+.hero .side{display:grid;gap:2px;font-size:12px;font-weight:700;border-left:2px dashed rgba(255,255,255,.5);padding-left:12px}
+.hero .cap{opacity:.9}
 .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mc{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:3px solid transparent;background:var(--line);padding:0;display:block}
 .mc.on{border-color:var(--oshi)}
@@ -75,8 +74,7 @@ html{background:var(--bg)}body.hasw{background:transparent}
     <img class="bgimg" id="heroImg" alt="" hidden><div class="shade" id="heroShade" hidden></div>
     <div class="who" id="heroWho">推しメン未設定</div>
     <div class="big" id="debutDays">0<small>日</small></div>
-    <div class="cap">メジャーデビュー（2021年11月3日）から</div>
-    <div class="foot"><span id="nextAnniv"></span><span id="nextEvt"></span></div>
+    <div class="side"><span class="cap">デビュー（2021.11.3）から</span><span id="nextAnniv"></span><span id="nextEvt"></span></div>
   </div>
 <style>
 .news .it{padding:12px 0;border-bottom:1px solid var(--line)}
@@ -325,7 +323,7 @@ function home(){
   const ann=[{m:7,d:16,n:"プレデビュー",y:2021},{m:10,d:3,n:"デビュー",y:2021}].map(a=>{
     let d=new Date(t.getFullYear(),a.m,a.d);if(d<t)d=new Date(t.getFullYear()+1,a.m,a.d);
     return{d,txt:`${a.n}${d.getFullYear()-a.y}周年`}}).sort((a,b)=>a.d-b.d)[0];
-  const n=diff(t,ann.d);$("nextAnniv").textContent=n===0?`今日は${ann.txt}！`:`${ann.txt}まであと${n}日`;
+  const n=diff(t,ann.d);$("nextAnniv").textContent=n===0?`今日は${ann.txt}！`:`${ann.txt}まで${n}日`;
   const up=S.events.filter(e=>parse(e.date)>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];
   $("nextEvt").textContent=up?`${up.kind} あと${diff(t,parse(up.date))}日`:"";
   $("sLives").textContent=S.lives.length;
