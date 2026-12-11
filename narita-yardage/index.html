@@ -54,7 +54,7 @@ button,input{font:inherit}
 .tabs button.on{color:var(--ink);border-bottom-color:#2f9a4f}
 </style>
 <header class="top">
-  <h1>成田ハイツリーヤーデージアプリ<button class="helpb" id="helpB">？ 使い方</button></h1>
+  <h1>成田ハイツリーヤーデージアプリ<span><button class="fsb" id="fsB">文字 大</button><button class="helpb" id="helpB">？ 使い方</button></span></h1>
   <div class="hole"><button class="hn" id="hPrev" aria-label="前のホール">‹</button><b id="hNo">No.1</b><button class="hn" id="hNext" aria-label="次のホール">›</button><span id="hPar">Par 5</span><span id="ydsLbl">525 yds</span><span class="tot" id="tot"></span></div>
 </header>
 <style>
@@ -142,6 +142,28 @@ button,input{font:inherit}
 .hint{font-size:13px;color:var(--mut);margin:8px 2px}
 .ctl label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:420px){.ctl{grid-template-columns:minmax(0,1.85fr) minmax(0,1.15fr);gap:6px;margin:8px 0}.grp{padding:5px}.step input{min-width:0;padding:0}.gl{font-size:12px;margin-bottom:2px;white-space:nowrap;letter-spacing:-.04em;gap:4px}.gl i{flex:none}.ctl label{font-size:11px}.step button{width:26px;flex:none;height:40px;font-size:16px}.step input{font-size:16px}.nx .step{max-width:none}}
+
+/* ===== V2：見やすさモード ===== */
+.fsb{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;border-radius:14px;font-size:13px;font-weight:700;padding:3px 10px;min-height:32px;margin-left:6px}
+body.big{font-size:18px}
+body.big .tabs button{font-size:18px;min-height:52px;font-weight:700}
+body.big .info{padding:6px 10px}
+body.big .info .nh{font-size:12.5px}
+body.big .info .nums div{font-size:13px;font-weight:700}
+body.big .info .nums b{font-size:30px}
+body.big .nxr{font-size:14px}body.big .nxr b{font-size:26px}
+body.big .gl{font-size:15px!important}body.big .ctl label{font-size:13px!important}
+body.big .step input{font-size:24px!important;font-weight:700}
+body.big .step button{height:52px!important;font-size:22px!important}
+body.big .tmode button{min-height:44px;font-size:15px}body.big .tmode span{font-size:13px}
+body.big .msg{font-size:17px;line-height:1.6}
+body.big .adv li{font-size:17.5px;line-height:1.65;padding:10px 0}
+body.big .fitb,body.big .mbtn,body.big .gpsb{font-size:16px;min-height:44px;padding:6px 14px}
+body.big .hint{font-size:15px}
+body.big.xl{font-size:20px}
+body.big.xl .info .nums b{font-size:36px}
+body.big.xl .adv li,body.big.xl .msg{font-size:19.5px}
+body.big.xl .nxr b{font-size:30px}
 </style>
 <main class="wrap">
 <section class="pane on" id="p-map"><div class="card nodata" id="nd1"><h2>このホールのコースメモは未登録です</h2><p class="hint">コースメモの写真を追加すると、ホール図と距離・傾斜が表示されます。スコアとメモは「スコア・メモ」タブで記録できます。</p></div><div id="mapBody">
@@ -638,6 +660,14 @@ window.gpsApply=(la,lo,acc)=>{const g=GPS_GREENS[GPS_MAP[st.hole]][0],cl=Math.co
 b.addEventListener('click',e=>{e.stopPropagation();msg('現在地を取得中…');navigator.geolocation.getCurrentPosition(p=>gpsApply(p.coords.latitude,p.coords.longitude,p.coords.accuracy),er=>msg(er.code==1?'位置情報の利用が許可されていません。端末の設定で許可してください':'現在地を取得できませんでした。もう一度押してください'),{enableHighAccuracy:true,timeout:15000,maximumAge:5000})});
 new MutationObserver(show).observe(document.getElementById('hNo')||document.body,{childList:true,subtree:true,characterData:true});show()})();
 
+
+// ===== V2：文字サイズ（標準／大／特大）=====
+const FSL=['標準','大','特大'];let FSM=+(localStorage.getItem('nhFS')??1);
+function bigFix(){document.body.classList.toggle('big',FSM>0);document.body.classList.toggle('xl',FSM>1);const b=document.getElementById('fsB');if(b)b.textContent='文字 '+FSL[FSM];
+ if(!FSM)return;const k=FSM>1?1.75:1.45;
+ [['#hole',k],['#green',FSM>1?1.5:1.3]].forEach(([sel,f])=>document.querySelectorAll(sel+' text').forEach(t=>{if(t.dataset.fs)return;const fs=parseFloat(t.getAttribute('font-size')||getComputedStyle(t).fontSize);if(!fs)return;t.dataset.fs=fs;t.setAttribute('font-size',fs*f);t.setAttribute('font-weight','700');if(!t.getAttribute('stroke')){t.setAttribute('stroke','#fff');t.setAttribute('stroke-width',fs*f*.14);t.setAttribute('paint-order','stroke')}}))}
+{const _all=all;all=function(){_all.apply(this,arguments);bigFix()}}
+document.getElementById('fsB').addEventListener('click',e=>{e.stopPropagation();FSM=(FSM+1)%3;try{localStorage.setItem('nhFS',FSM)}catch(_){}all()});
 $('#tbl').addEventListener('click',e=>{const r=e.target.closest('[data-go]');if(r)goHole(+r.dataset.go)});
 $('#mAdd').addEventListener('click',()=>{const t=$('#mTx').value.trim();if(!t)return;(st.memos=st.memos||[]).push({id:Date.now(),h:st.hole,t,c:'auto'});$('#mTx').value='';all()});
 $('#mList').addEventListener('change',e=>{const id=e.target.dataset.mc;if(!id)return;const m=st.memos.find(x=>x.id==id);if(m){m.c=e.target.value;all()}});
