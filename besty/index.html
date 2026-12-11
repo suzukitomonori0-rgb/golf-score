@@ -54,6 +54,15 @@ html{background:var(--bg)}body.hasw{background:transparent}
 .hero .big small{font-size:14px;margin-left:2px}
 .hero .side{display:grid;gap:2px;font-size:12px;font-weight:700;border-left:2px dashed rgba(255,255,255,.5);padding-left:12px}
 .hero .cap{opacity:.9}
+.look{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.look summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:14px;cursor:pointer}
+.lk{display:flex;align-items:center;gap:10px;padding:6px 0}.lk>.muted{width:4.5em;flex:none}
+.look .sw{margin:0;gap:6px}.look .sw button{width:28px;height:28px;min-height:28px}
+button.sm{min-height:36px;padding:0 12px;font-size:13px}
+.one{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:2px solid var(--oshi);border-radius:16px;padding:10px}
+.one .mc{aspect-ratio:3/4;border-width:0}
+.one .nm2{font-size:24px;font-weight:900;color:var(--oshi);line-height:1.1}
+.one .row{margin-top:10px}
 .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mc{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:3px solid transparent;background:var(--line);padding:0;display:block}
 .mc.on{border-color:var(--oshi)}
@@ -64,9 +73,9 @@ html{background:var(--bg)}body.hasw{background:transparent}
 .sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .sw button{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:3px solid transparent}
 .sw button.on{border-color:var(--ink)}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.stats .card{padding:12px;text-align:center}
-.stats b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.stats .card{padding:8px 4px;text-align:center;border-radius:12px}.stats .muted{font-size:11px}
+.stats b{display:block;font-size:20px;font-weight:900;line-height:1.1}
 </style>
 <section class="view on" id="v-home">
   <div class="top"><div class="logo">BESTY LOG</div><span class="muted" id="today"></span></div>
@@ -85,27 +94,26 @@ html{background:var(--bg)}body.hasw{background:transparent}
 .news .row{margin-top:8px}.news a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;background:var(--oshi);color:var(--oshi-ink);font-weight:700;text-decoration:none;font-size:14px}
 .news button{min-height:40px;font-size:14px}
 </style>
-  <h2>公式のお知らせ</h2>
-  <div class="card news" id="news"><div class="empty">読み込み中…</div></div>
-  <p class="muted" id="newsAt">毎朝6時に公式情報をチェックして更新します。申込は必ず公式ページで。</p>
-  <h2>推しメン</h2>
-  <p class="muted" style="margin-top:-6px">タップで推しメンに。カメラボタンで写真を設定できます。</p>
-  <div class="mgrid" id="members"></div>
-  <div class="muted">テーマ色（自由に選べます・公式カラーではありません）</div>
-  <div class="sw" id="swatches"></div>
-  <h2>壁紙</h2>
-  <div class="card">
-    <div class="row"><button id="wSet">画像を選ぶ</button><button id="wDel" hidden>壁紙を外す</button></div>
-    <div id="wDimBox" hidden><label for="wDimR">画像の見え方（左ほどくっきり）</label><input type="range" id="wDimR" min="0" max="90" step="5" style="min-height:0;padding:0"></div>
-    <input type="file" id="wFile" accept="image/*" hidden>
-    <p class="muted" style="margin-bottom:0">全画面の背景になります。写真はこの端末の中だけに保存されます。</p>
-  </div>
   <div class="stats">
     <div class="card"><b id="sLives">0</b><span class="muted">参戦数</span></div>
     <div class="card"><b id="sYear">0</b><span class="muted">今年の参戦</span></div>
     <div class="card"><b id="sLive">0</b><span class="muted">生で観た曲</span></div>
     <div class="card"><b id="sPhotos">0</b><span class="muted">写真</span></div>
   </div>
+  <h2>公式のお知らせ</h2>
+  <div class="card news" id="news"><div class="empty">読み込み中…</div></div>
+  <p class="muted" id="newsAt">毎朝6時に公式情報をチェックして更新します。申込は必ず公式ページで。</p>
+  <h2>推しメン</h2>
+  <p class="muted" id="mHint" style="margin-top:-6px">タップで推しメンを選べます。カメラボタンで写真を設定できます。</p>
+  <div id="members"></div>
+  <details class="look">
+    <summary>テーマ色・壁紙</summary>
+    <div class="lk"><span class="muted">テーマ色</span><div class="sw" id="swatches"></div></div>
+    <div class="lk"><span class="muted">壁紙</span><div class="row"><button id="wSet" class="sm">画像を選ぶ</button><button id="wDel" class="sm" hidden>外す</button></div></div>
+    <div id="wDimBox" class="lk" hidden><label for="wDimR" class="muted" style="margin:0">濃さ</label><input type="range" id="wDimR" min="0" max="90" step="5" style="min-height:0;padding:0;flex:1"></div>
+    <input type="file" id="wFile" accept="image/*" hidden>
+    <p class="muted" style="margin:6px 0 0">テーマ色は公式カラーではありません。壁紙はこの端末の中だけに保存されます。</p>
+  </details>
   <h2>データのバックアップ</h2>
   <div class="card">
     <p class="muted" style="margin-top:0">記録と写真はこの端末のブラウザ内だけに保存されます。コピーで控えを取れるのは文字の記録だけで、写真は含まれません。</p>
@@ -300,11 +308,17 @@ function shrink(file,max=1280){return new Promise((ok,ng)=>{const img=new Image(
     c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ng(),"image/jpeg",.82)};img.onerror=ng;img.src=u})}
 const photosOf=l=>[...(l.photos||[]),...(l.photo?[l.photo]:[])];
 
+let pickMode=false;
 function theme(){
   document.documentElement.style.setProperty("--oshi",S.color);
-  $("members").innerHTML=MEMBERS.map(m=>`<div class="mc${S.oshi===m?" on":""}" data-m="${m}" role="button" tabindex="0" aria-label="${m}を推しメンにする">
+  const card=m=>`<div class="mc${S.oshi===m?" on":""}" data-m="${m}" role="button" tabindex="0" aria-label="${m}を推しメンにする">
     ${S.mphoto[m]?`<img data-img="${esc(S.mphoto[m])}" alt="${m}" hidden>`:`<div class="ph">${m[0]}</div>`}
-    <button class="cam" data-cam="${m}" aria-label="${m}の写真を設定">📷</button><div class="nm">${m}</div></div>`).join("");
+    <button class="cam" data-cam="${m}" aria-label="${m}の写真を設定">📷</button><div class="nm">${m}</div></div>`;
+  if(S.oshi&&!pickMode){$("mHint").hidden=true;
+    $("members").innerHTML=`<div class="one">${card(S.oshi).replace('data-m="'+S.oshi+'" role="button"','role="img"')}<div><div class="muted" style="font-size:12px">わたしの推しメン</div><div class="nm2">${S.oshi}</div>
+      <div class="row"><button class="sm" id="mChange">推しメンを選び直す</button></div></div></div>`}
+  else{$("mHint").hidden=false;$("mHint").textContent=pickMode?"新しい推しメンをタップしてください。":"タップで推しメンを選べます。カメラボタンで写真を設定できます。";
+    $("members").innerHTML=`<div class="mgrid">${MEMBERS.map(card).join("")}</div>${pickMode?`<div class="row" style="margin-top:8px"><button class="sm" id="mCancel">やめる</button><button class="sm" id="mClear">推しメンなしにする</button></div>`:""}`}
   $("swatches").innerHTML=COLORS.map(c=>`<button aria-label="色 ${c}" class="${S.color===c?"on":""}" data-c="${c}" style="background:${c}"></button>`).join("");
   $("lOshiLbl").textContent=(S.oshi||"推しメン")+"のハイライト";
 }
@@ -426,7 +440,10 @@ $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 
 let camFor="";
 $("members").addEventListener("click",e=>{const c=e.target.closest("[data-cam]");if(c){camFor=c.dataset.cam;$("mFile").value="";$("mFile").click();return}
-  const b=e.target.closest("[data-m]");if(!b)return;S.oshi=S.oshi===b.dataset.m?"":b.dataset.m;save();all()});
+  if(e.target.id==="mChange"){pickMode=true;all();return}
+  if(e.target.id==="mCancel"){pickMode=false;all();return}
+  if(e.target.id==="mClear"){pickMode=false;S.oshi="";save();all();return}
+  const b=e.target.closest("[data-m]");if(!b)return;S.oshi=b.dataset.m;pickMode=false;save();all()});
 $("members").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.m)e.target.click()});
 $("mFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f||!camFor)return;
   try{const id=await putImg(await shrink(f));const old=S.mphoto[camFor];S.mphoto[camFor]=id;save();if(old)delImg(old);all()}catch(x){$("bkMsg").textContent="写真を保存できませんでした"}});
