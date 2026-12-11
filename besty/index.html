@@ -166,6 +166,10 @@ label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin:12px 
 .tg{min-height:36px;padding:0 10px;font-size:13px;border-radius:999px}
 .tg.on{background:var(--oshi);color:var(--oshi-ink);border-color:transparent}
 .stars{display:flex;gap:0;margin-top:2px}.stars button{min-height:36px;width:34px;padding:0;border:0;background:none;font-size:22px;line-height:1;color:var(--line)}.stars button.on{color:#f5b301}
+.rk{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rk .no{font-size:22px;font-weight:900;color:var(--oshi);text-align:center}.rk:nth-of-type(-n+3) .no{font-size:28px}
+.rk .t{font-weight:700}.rk .sub{font-size:12px;color:#f5b301}
+.mv{display:flex;gap:4px}.mv button{min-height:40px;min-width:40px;padding:0 8px;font-size:13px}.mv button:disabled{opacity:.3}
 .song .sub{font-size:12px;color:var(--sub)}
 .grp{display:flex;justify-content:space-between;font-weight:900;padding:14px 0 6px;border-bottom:2px solid var(--oshi);color:var(--oshi)}.grp:first-child{padding-top:0}.grp span{font-size:12px;color:var(--sub);font-weight:700}
 .lv{font-size:12px;font-weight:900;color:var(--oshi);white-space:nowrap}
@@ -180,7 +184,7 @@ label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin:12px 
     <div class="muted" id="pTop" style="margin-top:8px"></div>
   </div>
   <div class="row" style="margin:14px 0 8px"><input id="sFind" type="search" placeholder="曲名で探す" style="flex:1"></div>
-  <div class="row" id="sSort" style="margin-bottom:12px"><button data-sort="year" class="tg">リリース順</button><button data-sort="fav" class="tg">お気に入り順</button></div>
+  <div class="row" id="sSort" style="margin-bottom:12px"><button data-sort="year" class="tg">リリース順</button><button data-sort="fav" class="tg">お気に入り順</button><button data-sort="rank" class="tg">マイランキング</button></div>
   <p class="muted">リリース済みの曲を年ごとに収録（別バージョンは除く）。★をタップしてお気に入り度を付けられます。「生で観た」は参戦記録のセトリから自動で付きます。</p>
   <div class="card" id="songList"></div>
   <div class="row" style="margin:14px 0"><input id="sNew" placeholder="新曲などを追加" style="flex:1"><button id="sAdd">追加</button></div>
@@ -339,6 +343,10 @@ function lives(){
 }
 
 let sSort="year",sQ="";
+function rankList(){const fav=S.songs.filter(s=>(s.fav||0)>0),by=Object.fromEntries(fav.map(s=>[s.id,s]));
+  const ord=(S.rank||[]).filter(id=>by[id]);const rest=fav.filter(s=>!ord.includes(s.id)).sort((a,b)=>b.fav-a.fav||(a.year||9999)-(b.year||9999));
+  return [...ord.map(id=>by[id]),...rest]}
+function moveRank(id,to){const ids=rankList().map(s=>s.id),i=ids.indexOf(id);if(i<0)return;ids.splice(i,1);ids.splice(Math.max(0,Math.min(ids.length,to==="top"?0:i+to)),0,id);S.rank=ids;save();songs()}
 function stars(s){return `<span class="stars" role="group" aria-label="お気に入り度">${[1,2,3,4,5].map(n=>`<button data-fav="${esc(s.id)}" data-n="${n}" class="${(s.fav||0)>=n?"on":""}" aria-label="${n}">★</button>`).join("")}</span>`}
 function songs(){
   const ls=liveSet(),n=S.songs.length||1;
@@ -350,6 +358,10 @@ function songs(){
   const row=s=>`<div class="song"><div><div class="t">${esc(s.title)}</div><div class="sub">${s.year?s.year+"年":""}${ls.has(s.id)?` <span class="lv">● 生で観た</span>`:""}</div>${stars(s)}</div>
     <button class="tg${s.heard||ls.has(s.id)?" on":""}" data-heard="${esc(s.id)}">聴いた</button><button class="x" data-del-s="${esc(s.id)}" aria-label="削除">×</button></div>`;
   let h="";
+  if(sSort==="rank"){const R=rankList().filter(s=>!sQ||s.title.toLowerCase().includes(sQ));
+    $("songList").innerHTML=R.length?`<p class="muted" style="margin-top:0">★を付けた曲を自分の好きな順に並べられます。▲▼で1つずつ、「1位へ」で一番上に移動します。</p>`+R.map((s,i)=>`<div class="rk"><b class="no">${i+1}</b><div><div class="t">${esc(s.title)}</div><div class="sub">${"★".repeat(s.fav||0)}${s.year?" ・ "+s.year+"年":""}</div></div>
+      <div class="mv"><button data-up="${esc(s.id)}" aria-label="上へ" ${i?"":"disabled"}>▲</button><button data-dn="${esc(s.id)}" aria-label="下へ" ${i<R.length-1?"":"disabled"}>▼</button><button data-top="${esc(s.id)}" ${i?"":"disabled"}>1位へ</button></div></div>`).join("")
+      :`<div class="empty">まだ★を付けた曲がありません。<br>リリース順の画面で★を付けると、ここに並びます。</div>`;return}
   if(sSort==="fav"){L=[...L].sort((a,b)=>(b.fav||0)-(a.fav||0)||(a.year||9999)-(b.year||9999));
     [5,4,3,2,1,0].forEach(r=>{const g=L.filter(s=>(s.fav||0)===r);if(g.length)h+=`<div class="grp">${r?"★".repeat(r):"未評価"}<span>${g.length}曲</span></div>`+g.map(row).join("")})}
   else{const ys=[...new Set(L.map(s=>s.year||0))].sort((a,b)=>a-b);
@@ -402,6 +414,7 @@ document.addEventListener("keydown",e=>{if(!$("lb").classList.contains("on"))ret
 
 $("sAdd").addEventListener("click",()=>{const v=$("sNew").value.trim();if(!v)return;S.songs.push({id:uid(),title:v,heard:false,fav:0});$("sNew").value="";save();all()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fav]");if(!b)return;const s=S.songs.find(x=>x.id===b.dataset.fav);if(!s)return;const n=+b.dataset.n;s.fav=s.fav===n?0:n;save();songs()});
+$("songList").addEventListener("click",e=>{const d=e.target.dataset;if(d.up)moveRank(d.up,-1);else if(d.dn)moveRank(d.dn,1);else if(d.top)moveRank(d.top,"top")});
 $("sSort").addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;sSort=b.dataset.sort;songs()});
 $("sFind").addEventListener("input",e=>{sQ=e.target.value.trim().toLowerCase();songs()});
 $("sNew").addEventListener("keydown",e=>{if(e.key==="Enter")$("sAdd").click()});
