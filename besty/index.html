@@ -191,7 +191,7 @@ label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin:12px 
     <div class="muted" id="pTop" style="margin-top:8px"></div>
   </div>
   <div class="row" style="margin:14px 0 8px"><input id="sFind" type="search" placeholder="曲名で探す" style="flex:1"></div>
-  <div class="row" id="sSort" style="margin-bottom:12px"><button data-sort="year" class="tg">リリース順</button><button data-sort="fav" class="tg">お気に入り順</button><button data-sort="rank" class="tg">マイランキング</button></div>
+  <div class="row" id="sSort" style="margin-bottom:12px"><button data-sort="new" class="tg">新しい順</button><button data-sort="year" class="tg">古い順</button><button data-sort="fav" class="tg">お気に入り順</button><button data-sort="rank" class="tg">マイランキング</button></div>
   <p class="muted">リリース済みの曲を年ごとに収録（別バージョンは除く）。★をタップしてお気に入り度を付けられます。「生で観た」は参戦記録のセトリから自動で付きます。</p>
   <div class="card" id="songList"></div>
   <div class="row" style="margin:14px 0"><input id="sNew" placeholder="新曲などを追加" style="flex:1"><button id="sAdd">追加</button></div>
@@ -353,7 +353,7 @@ function lives(){
     :`<div class="card empty">まだ記録がありません。<br>行ったライブを半券のように残していきましょう。</div>`;
 }
 
-let sSort="year",sQ="";
+let sSort=S.sSort||"new",sQ="";
 function rankList(){const fav=S.songs.filter(s=>(s.fav||0)>0),by=Object.fromEntries(fav.map(s=>[s.id,s]));
   const ord=(S.rank||[]).filter(id=>by[id]);const rest=fav.filter(s=>!ord.includes(s.id)).sort((a,b)=>b.fav-a.fav||(a.year||9999)-(b.year||9999));
   return [...ord.map(id=>by[id]),...rest]}
@@ -372,11 +372,11 @@ function songs(){
   if(sSort==="rank"){const R=rankList().filter(s=>!sQ||s.title.toLowerCase().includes(sQ));
     $("songList").innerHTML=R.length?`<p class="muted" style="margin-top:0">★を付けた曲を自分の好きな順に並べられます。▲▼で1つずつ、「1位へ」で一番上に移動します。</p>`+R.map((s,i)=>`<div class="rk"><b class="no">${i+1}</b><div><div class="t">${esc(s.title)}</div><div class="sub">${"★".repeat(s.fav||0)}${s.year?" ・ "+s.year+"年":""}</div></div>
       <div class="mv"><button data-up="${esc(s.id)}" aria-label="上へ" ${i?"":"disabled"}>▲</button><button data-dn="${esc(s.id)}" aria-label="下へ" ${i<R.length-1?"":"disabled"}>▼</button><button data-top="${esc(s.id)}" ${i?"":"disabled"}>1位へ</button></div></div>`).join("")
-      :`<div class="empty">まだ★を付けた曲がありません。<br>リリース順の画面で★を付けると、ここに並びます。</div>`;return}
+      :`<div class="empty">まだ★を付けた曲がありません。<br>新しい順・古い順の画面で★を付けると、ここに並びます。</div>`;return}
   if(sSort==="fav"){L=[...L].sort((a,b)=>(b.fav||0)-(a.fav||0)||(a.year||9999)-(b.year||9999));
     [5,4,3,2,1,0].forEach(r=>{const g=L.filter(s=>(s.fav||0)===r);if(g.length)h+=`<div class="grp">${r?"★".repeat(r):"未評価"}<span>${g.length}曲</span></div>`+g.map(row).join("")})}
-  else{const ys=[...new Set(L.map(s=>s.year||0))].sort((a,b)=>a-b);
-    ys.forEach(y=>{const g=L.filter(s=>(s.year||0)===y);h+=`<div class="grp">${y?y+"年":"追加した曲"}<span>${g.length}曲</span></div>`+g.map(row).join("")})}
+  else{const nw=sSort==="new",ys=[...new Set(L.map(s=>s.year||0))].sort((a,b)=>nw?(b||9999)-(a||9999):a-b);
+    ys.forEach(y=>{let g=L.filter(s=>(s.year||0)===y);if(nw)g=g.slice().reverse();h+=`<div class="grp">${y?y+"年":"追加した曲"}<span>${g.length}曲</span></div>`+g.map(row).join("")})}
   $("songList").innerHTML=h||`<div class="empty">該当する曲がありません</div>`;
 }
 
@@ -444,7 +444,7 @@ document.addEventListener("keydown",e=>{if(!$("lb").classList.contains("on"))ret
 $("sAdd").addEventListener("click",()=>{const v=$("sNew").value.trim();if(!v)return;S.songs.push({id:uid(),title:v,heard:false,fav:0});$("sNew").value="";save();all()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fav]");if(!b)return;const s=S.songs.find(x=>x.id===b.dataset.fav);if(!s)return;const n=+b.dataset.n;s.fav=s.fav===n?0:n;save();songs();favRank();lives();hydrate()});
 $("songList").addEventListener("click",e=>{const d=e.target.dataset;if(d.up)moveRank(d.up,-1);else if(d.dn)moveRank(d.dn,1);else if(d.top)moveRank(d.top,"top")});
-$("sSort").addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;sSort=b.dataset.sort;songs()});
+$("sSort").addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;sSort=b.dataset.sort;S.sSort=sSort;save();songs()});
 $("sFind").addEventListener("input",e=>{sQ=e.target.value.trim().toLowerCase();songs()});
 $("sNew").addEventListener("keydown",e=>{if(e.key==="Enter")$("sAdd").click()});
 
