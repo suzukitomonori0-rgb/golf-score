@@ -54,7 +54,7 @@ button,input{font:inherit}
 .tabs button.on{color:var(--ink);border-bottom-color:#2f9a4f}
 </style>
 <header class="top">
-  <h1>成田ハイツリーヤーデージアプリ<span><button class="fsb" id="fsB">文字 大</button><button class="helpb" id="helpB">？ 使い方</button></span></h1>
+  <h1><span class="ttl"><span class="tl">成田ハイツリーヤーデージアプリ</span><span class="ts">成田ヤーデージ</span></span><span class="tbtn"><button class="fsb" id="fsB">文字 大</button><button class="helpb" id="helpB">？ 使い方</button></span></h1>
   <div class="hole"><button class="hn" id="hPrev" aria-label="前のホール">‹</button><b id="hNo">No.1</b><button class="hn" id="hNext" aria-label="次のホール">›</button><span id="hPar">Par 5</span><span id="ydsLbl">525 yds</span><span class="tot" id="tot"></span></div>
 </header>
 <style>
@@ -144,6 +144,8 @@ button,input{font:inherit}
 @media(max-width:420px){.ctl{grid-template-columns:minmax(0,1.85fr) minmax(0,1.15fr);gap:6px;margin:8px 0}.grp{padding:5px}.step input{min-width:0;padding:0}.gl{font-size:12px;margin-bottom:2px;white-space:nowrap;letter-spacing:-.04em;gap:4px}.gl i{flex:none}.ctl label{font-size:11px}.step button{width:26px;flex:none;height:40px;font-size:16px}.step input{font-size:16px}.nx .step{max-width:none}}
 
 /* ===== V2：見やすさモード ===== */
+.top h1{flex-wrap:nowrap;gap:6px}.top h1 .ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top h1 .tbtn{flex:none;display:flex;gap:6px}.top h1 .tbtn button{margin:0;white-space:nowrap;padding:3px 9px}
+.top h1 .ts{display:none}@media(max-width:400px){.top h1 .tl{display:none}.top h1 .ts{display:inline}}
 .fsb{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;border-radius:14px;font-size:13px;font-weight:700;padding:3px 10px;min-height:32px;margin-left:6px}
 body.big{font-size:18px}
 body.big .tabs button{font-size:18px;min-height:52px;font-weight:700}
