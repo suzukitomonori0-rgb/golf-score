@@ -165,6 +165,9 @@ label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin:12px 
 .song .t{font-weight:700}
 .tg{min-height:36px;padding:0 10px;font-size:13px;border-radius:999px}
 .tg.on{background:var(--oshi);color:var(--oshi-ink);border-color:transparent}
+.stars{display:flex;gap:0;margin-top:2px}.stars button{min-height:36px;width:34px;padding:0;border:0;background:none;font-size:22px;line-height:1;color:var(--line)}.stars button.on{color:#f5b301}
+.song .sub{font-size:12px;color:var(--sub)}
+.grp{display:flex;justify-content:space-between;font-weight:900;padding:14px 0 6px;border-bottom:2px solid var(--oshi);color:var(--oshi)}.grp:first-child{padding-top:0}.grp span{font-size:12px;color:var(--sub);font-weight:700}
 .lv{font-size:12px;font-weight:900;color:var(--oshi);white-space:nowrap}
 </style>
 <section class="view" id="v-songs">
@@ -174,10 +177,13 @@ label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin:12px 
     <div class="prog"><i id="pLive"></i></div>
     <div class="row" style="justify-content:space-between;margin-top:8px"><b>聴いた曲</b><span id="pHeardTxt" class="muted"></span></div>
     <div class="prog"><i id="pHeard"></i></div>
+    <div class="muted" id="pTop" style="margin-top:8px"></div>
   </div>
-  <div class="row" style="margin:14px 0"><input id="sNew" placeholder="曲名を追加" style="flex:1"><button id="sAdd">追加</button></div>
-  <p class="muted">初期リストは一部の曲だけのサンプルです。曲名は自由に追加・削除できます。「生で」は参戦記録のセトリから自動で付きます。</p>
+  <div class="row" style="margin:14px 0 8px"><input id="sFind" type="search" placeholder="曲名で探す" style="flex:1"></div>
+  <div class="row" id="sSort" style="margin-bottom:12px"><button data-sort="year" class="tg">リリース順</button><button data-sort="fav" class="tg">お気に入り順</button></div>
+  <p class="muted">リリース済みの曲を年ごとに収録（別バージョンは除く）。★をタップしてお気に入り度を付けられます。「生で観た」は参戦記録のセトリから自動で付きます。</p>
   <div class="card" id="songList"></div>
+  <div class="row" style="margin:14px 0"><input id="sNew" placeholder="新曲などを追加" style="flex:1"><button id="sAdd">追加</button></div>
 </section>
 
 <style>
@@ -221,7 +227,7 @@ nav button.on{color:var(--oshi)}
   <label for="lTitle">公演名</label><input id="lTitle" placeholder="例：ツアー○○ 東京公演">
   <label for="lVenue">会場</label><input id="lVenue" placeholder="例：○○アリーナ">
   <label for="lSeat">座席</label><input id="lSeat" placeholder="例：アリーナB3ブロック">
-  <label>セトリ（観た曲にチェック）</label><div class="pick" id="lSongs"></div>
+  <label>セトリ（観た曲にチェック）</label><input id="lFind" type="search" placeholder="曲名で絞り込み" style="margin-bottom:6px"><div class="pick" id="lSongs"></div>
   <label for="lOshi" id="lOshiLbl">推しメンのハイライト</label><textarea id="lOshi" rows="2" placeholder="例：2曲目のソロパートで客席を指差してくれた"></textarea>
   <label for="lMemo">感想</label><textarea id="lMemo" rows="3"></textarea>
   <label for="lPhoto">写真（何枚でも・自分で撮ったもの）</label><input type="file" id="lPhoto" accept="image/*" multiple><div class="thumbs" id="lThumbs"></div>
@@ -232,7 +238,13 @@ nav button.on{color:var(--oshi)}
 {
 const MEMBERS=["SOTA","SHUNTO","MANATO","RYUHEI","JUNON","LEO"];
 const COLORS=["#2f6bff","#0ea5e9","#14b8a6","#e11d74","#f97316","#7c3aed","#ca8a04","#111827"];
-const SEED=["Shining One","Gifted.","Bye-Good-Bye","Boom Boom Back"];
+const CATALOG={2021:["Shining One","Gifted.","Kick Start","First Step","Be Free"],
+2022:["Bye-Good-Bye","Betrayal Game","Brave Generation","Move On","BF is…","Scream","Moment","Softly","Milli-Billi","Spin!","Grateful Pain","Message","To The First"],
+2023:["Boom Boom Back","Smile Again","Great Mistakes","Mainstream","SOS","Grow Up","Salvia","Glorious"],
+2024:["Masterplan","Set Sail","Nova Flame","Hush-Hush","Sailing","Slogan","Guilty","Sapphire","Metamorphose","Genesis","Selfish","Bump Around","BE:0 -interlude-","Blissful"],
+2025:["Spacecraft","誰よりも","I just wanna be myself","夢中","街灯","GRIT","Loop","空","Secret Garden","BLUE","Chill with you","I Want You Back","Stare In Wonder","Stay Strong"],
+2026:["BE:FIRST ALL DAY","Rondo","Rain on me","Missing","Why, Why","Want it","NOW U KNOW","Exercise","Diva","#Conbini","It's not a bad life","for you","H.A.R.E.","BRUCE WAYNE","WATCH ME","CAGLIOSTRO","PAPER SCARS","DEAD EYES EVERYWHERE","Dance on Christmas"]};
+const SEED=[];
 const KEY="besty-log-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -246,6 +258,9 @@ const diff=(a,b)=>Math.round((b-a)/864e5);
 let S={oshi:"",color:COLORS[0],events:[],lives:[],mphoto:{},songs:SEED.map(t=>({id:uid(),title:t,heard:false}))};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 S.mphoto=S.mphoto||{};
+if(S.songsVer!==1){const have=new Map(S.songs.map(x=>[x.title.toLowerCase(),x]));
+  Object.entries(CATALOG).forEach(([y,ts])=>ts.forEach(t=>{const h=have.get(t.toLowerCase());if(h){h.year=+y}else S.songs.push({id:uid(),title:t,heard:false,year:+y,fav:0})}));
+  S.songsVer=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 
 /* 画像はIndexedDBに保存（容量が大きい） */
@@ -323,14 +338,23 @@ function lives(){
     :`<div class="card empty">まだ記録がありません。<br>行ったライブを半券のように残していきましょう。</div>`;
 }
 
+let sSort="year",sQ="";
+function stars(s){return `<span class="stars" role="group" aria-label="お気に入り度">${[1,2,3,4,5].map(n=>`<button data-fav="${esc(s.id)}" data-n="${n}" class="${(s.fav||0)>=n?"on":""}" aria-label="${n}">★</button>`).join("")}</span>`}
 function songs(){
   const ls=liveSet(),n=S.songs.length||1;
-  const live=S.songs.filter(s=>ls.has(s.id)).length,heard=S.songs.filter(s=>s.heard||ls.has(s.id)).length;
+  const live=S.songs.filter(s=>ls.has(s.id)).length,heard=S.songs.filter(s=>s.heard||ls.has(s.id)).length,top=S.songs.filter(s=>s.fav===5).length;
   $("pLive").style.width=live/n*100+"%";$("pHeard").style.width=heard/n*100+"%";
-  $("pLiveTxt").textContent=`${live} / ${S.songs.length}曲`;$("pHeardTxt").textContent=`${heard} / ${S.songs.length}曲`;
-  $("songList").innerHTML=S.songs.length?S.songs.map(s=>`<div class="song"><div><div class="t">${esc(s.title)}</div>${ls.has(s.id)?`<span class="lv">● 生で観た</span>`:""}</div>
-    <button class="tg${s.heard||ls.has(s.id)?" on":""}" data-heard="${esc(s.id)}">聴いた</button><button class="x" data-del-s="${esc(s.id)}">削除</button></div>`).join("")
-    :`<div class="empty">曲を追加してください</div>`;
+  $("pLiveTxt").textContent=`${live} / ${S.songs.length}曲`;$("pHeardTxt").textContent=`${heard} / ${S.songs.length}曲`;$("pTop").textContent=`★5の曲：${top}曲`;
+  document.querySelectorAll("#sSort button").forEach(b=>b.classList.toggle("on",b.dataset.sort===sSort));
+  let L=S.songs.filter(s=>!sQ||s.title.toLowerCase().includes(sQ));
+  const row=s=>`<div class="song"><div><div class="t">${esc(s.title)}</div><div class="sub">${s.year?s.year+"年":""}${ls.has(s.id)?` <span class="lv">● 生で観た</span>`:""}</div>${stars(s)}</div>
+    <button class="tg${s.heard||ls.has(s.id)?" on":""}" data-heard="${esc(s.id)}">聴いた</button><button class="x" data-del-s="${esc(s.id)}" aria-label="削除">×</button></div>`;
+  let h="";
+  if(sSort==="fav"){L=[...L].sort((a,b)=>(b.fav||0)-(a.fav||0)||(a.year||9999)-(b.year||9999));
+    [5,4,3,2,1,0].forEach(r=>{const g=L.filter(s=>(s.fav||0)===r);if(g.length)h+=`<div class="grp">${r?"★".repeat(r):"未評価"}<span>${g.length}曲</span></div>`+g.map(row).join("")})}
+  else{const ys=[...new Set(L.map(s=>s.year||0))].sort((a,b)=>a-b);
+    ys.forEach(y=>{const g=L.filter(s=>(s.year||0)===y);h+=`<div class="grp">${y?y+"年":"追加した曲"}<span>${g.length}曲</span></div>`+g.map(row).join("")})}
+  $("songList").innerHTML=h||`<div class="empty">該当する曲がありません</div>`;
 }
 
 let albF="all",LB=[],lbI=0;
@@ -376,15 +400,19 @@ $("lbPrev").addEventListener("click",()=>openLb(lbI-1));$("lbNext").addEventList
 $("lb").addEventListener("click",e=>{if(e.target.id==="lb")$("lb").classList.remove("on")});
 document.addEventListener("keydown",e=>{if(!$("lb").classList.contains("on"))return;if(e.key==="Escape")$("lb").classList.remove("on");if(e.key==="ArrowLeft")openLb(lbI-1);if(e.key==="ArrowRight")openLb(lbI+1)});
 
-$("sAdd").addEventListener("click",()=>{const v=$("sNew").value.trim();if(!v)return;S.songs.push({id:uid(),title:v,heard:false});$("sNew").value="";save();all()});
+$("sAdd").addEventListener("click",()=>{const v=$("sNew").value.trim();if(!v)return;S.songs.push({id:uid(),title:v,heard:false,fav:0});$("sNew").value="";save();all()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fav]");if(!b)return;const s=S.songs.find(x=>x.id===b.dataset.fav);if(!s)return;const n=+b.dataset.n;s.fav=s.fav===n?0:n;save();songs()});
+$("sSort").addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;sSort=b.dataset.sort;songs()});
+$("sFind").addEventListener("input",e=>{sQ=e.target.value.trim().toLowerCase();songs()});
 $("sNew").addEventListener("keydown",e=>{if(e.key==="Enter")$("sAdd").click()});
 
 let pend=[];
 const sheet=$("sheet");
-$("lNew").addEventListener("click",()=>{["lTitle","lVenue","lSeat","lOshi","lMemo"].forEach(i=>$(i).value="");$("lPhoto").value="";pend=[];$("lThumbs").innerHTML="";$("lMsg").textContent="";
+$("lNew").addEventListener("click",()=>{["lTitle","lVenue","lSeat","lOshi","lMemo"].forEach(i=>$(i).value="");$("lPhoto").value="";pend=[];$("lThumbs").innerHTML="";$("lFind").value="";$("lMsg").textContent="";
   $("lDate").value=ymd(today());
   $("lSongs").innerHTML=S.songs.map(s=>`<label><input type="checkbox" value="${esc(s.id)}">${esc(s.title)}</label>`).join("")||`<span class="muted">曲図鑑に曲を追加してください</span>`;
   sheet.classList.add("on")});
+$("lFind").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#lSongs label").forEach(l=>l.hidden=!!q&&!l.textContent.toLowerCase().includes(q))});
 $("lClose").addEventListener("click",()=>sheet.classList.remove("on"));
 sheet.addEventListener("click",e=>{if(e.target===sheet)sheet.classList.remove("on")});
 $("lPhoto").addEventListener("change",async e=>{const fs=[...e.target.files];$("lMsg").textContent=`写真を読み込み中…（${fs.length}枚）`;
