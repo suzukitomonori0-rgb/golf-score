@@ -33,11 +33,14 @@ input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);bo
 label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin:12px 0 4px}
 .muted{color:var(--sub);font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#wall{position:fixed;inset:0;z-index:-1}#wall img{width:100%;height:100%;object-fit:cover;display:block}#wallDim{position:absolute;inset:0;background:var(--bg)}
+html{background:var(--bg)}body.hasw{background:transparent}
 .view{display:none}.view.on{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="wall" aria-hidden="true" hidden><img id="wallImg" alt=""><div id="wallDim"></div></div>
 <main>
 
 <style>
@@ -92,6 +95,13 @@ label{display:block;font-size:13px;color:var(--sub);font-weight:700;margin:12px 
   <div class="mgrid" id="members"></div>
   <div class="muted">テーマ色（自由に選べます・公式カラーではありません）</div>
   <div class="sw" id="swatches"></div>
+  <h2>壁紙</h2>
+  <div class="card">
+    <div class="row"><button id="wSet">画像を選ぶ</button><button id="wDel" hidden>壁紙を外す</button></div>
+    <div id="wDimBox" hidden><label for="wDimR">画像の見え方（左ほどくっきり）</label><input type="range" id="wDimR" min="0" max="90" step="5" style="min-height:0;padding:0"></div>
+    <input type="file" id="wFile" accept="image/*" hidden>
+    <p class="muted" style="margin-bottom:0">全画面の背景になります。写真はこの端末の中だけに保存されます。</p>
+  </div>
   <div class="stats">
     <div class="card"><b id="sLives">0</b><span class="muted">参戦数</span></div>
     <div class="card"><b id="sYear">0</b><span class="muted">今年の参戦</span></div>
@@ -520,6 +530,19 @@ document.addEventListener("click",e=>{const id=e.target.dataset&&e.target.datase
     const a=new Date(d.at);if(!isNaN(a))$("newsAt").textContent=`最終チェック：${a.getMonth()+1}/${a.getDate()} ${pad(a.getHours())}:${pad(a.getMinutes())}（毎朝6時に更新）。申込は必ず公式ページで。`}
   catch(e){clearTimeout(tm);$("news").innerHTML=`<div class="empty">お知らせを読み込めませんでした</div>`}
 })();
+/* 壁紙 */
+async function wall(){const w=$("wall");if(!S.wall){w.hidden=true;document.body.classList.remove("hasw");$("wDel").hidden=true;$("wDimBox").hidden=true;return}
+  const u=await urlOf(S.wall);if(!u){w.hidden=true;return}
+  $("wallImg").src=u;const d=S.wallDim??55;$("wallDim").style.opacity=d/100;$("wDimR").value=d;
+  w.hidden=false;document.body.classList.add("hasw");$("wDel").hidden=false;$("wDimBox").hidden=false}
+$("wSet").addEventListener("click",()=>{$("wFile").value="";$("wFile").click()});
+$("wFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+  try{const id=await putImg(await shrink(f,1920));const old=S.wall;S.wall=id;save();if(old)delImg(old);wall()}catch(x){$("bkMsg").textContent="壁紙を保存できませんでした"}});
+$("wDel").addEventListener("click",()=>{const old=S.wall;S.wall="";save();if(old)delImg(old);wall()});
+$("wDimR").addEventListener("input",e=>{S.wallDim=+e.target.value;$("wallDim").style.opacity=S.wallDim/100});
+$("wDimR").addEventListener("change",()=>save());
+wall();
+
 all();
 const start=location.hash.slice(1);if(["plan","live","songs","album"].includes(start))document.querySelector(`nav [data-v="${start}"]`).click();
 }
