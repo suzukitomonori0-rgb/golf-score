@@ -330,7 +330,7 @@ function computeMatch(ord){
   else{txt=up===0?'オールスクエア':`${esc(S.players[lead].name)} ${Math.abs(up)}UP`;if(Math.abs(up)===left&&left>0)txt+='（ドーミー）';txt+=`・残り${left}`}
   return {a,b,up,played,left,closed,res,txt,lead};
 }
-function syncPlayers(){const sel=S.roster.filter(x=>x.on);S.players=sel.map(x=>({name:pname(x),hc:x.hc}));S.count=sel.length}
+function syncPlayers(){const sel=S.roster.filter(x=>x.on);S.players=sel.map(x=>({name:pname(x),hc:x.hc,tee:x.tee||'reg'}));S.count=sel.length}
 syncPlayers();
 Object.values(S.holes).forEach(padHole);
 let modal=null, resetArm=false, endArm=false, delArm=false, histId=null;
@@ -573,6 +573,7 @@ function renderModal(){
     <div class="lab">参加者（タップで選択）</div><div class="hint" style="margin:-2px 0 6px">直近参加された方としており、他意はありません。</div><div class="chips">${S.roster.map((p,k)=>`<button class="chip sand" style="font-size:15px;padding:6px 16px" aria-pressed="${p.on}" data-pick="${k}"${locked?' disabled':''}>${esc(pname(p))}</button>`).join('')}</div>
     <div class="hint">${locked?'スコア入力中は参加者を変更できません。終了またはリセット後に変更できます。':`2〜4人を選択（現在${S.count}人）。4人選んでいるときは、誰かを外してから選んでください。ゲストは選ぶと名前を入力できます。`}</div>
     ${f?`<div class="lab">ゲストの名前</div>${f}`:''}
+    <div class="lab">ティー</div>${S.players.slice(0,S.count).map((p,i)=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="flex:0 0 5.5em;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span><div class="seg" style="flex:1">${[['reg','レギュラー'],['back','バック']].map(([v,l])=>`<button class="${(p.tee||'reg')===v?'on':''}" data-tee="${i}:${v}">${l}</button>`).join('')}</div></div>`).join('')}<div class="hint" style="margin-top:2px">ハンディキャップの計算に使います。ゲームの点数には関係しません。</div>
     <div class="lab">コース</div>${locked?`<div class="hint">前半 ${CN(S.front)}・後半 ${CN(S.back)}（スコア入力中は変更できません）</div>`:`<div><div style="display:grid;gap:8px"><div style="display:flex;align-items:center;gap:10px"><span style="width:2.5em;font-weight:700;color:var(--muted);font-size:13px">前半</span><div class="seg" style="flex:1">${['W','S','E'].map(k=>`<button class="${S.front===k?'on':''}" data-front="${k}">${CN(k)}</button>`).join('')}</div></div><div style="display:flex;align-items:center;gap:10px"><span style="width:2.5em;font-weight:700;color:var(--muted);font-size:13px">後半</span><div class="seg" style="flex:1">${['W','S','E'].map(k=>`<button class="${S.back===k?'on':''}" data-back="${k}">${CN(k)}</button>`).join('')}</div></div></div><div class="hint">前半と後半に同じコースは選べません。同じコースを選ぶと入れ替わります。</div>`}
     <div class="lab">1点あたりの金額（任意）</div><input class="inp n" id="rate" data-rate="1" value="${S.rate||''}" inputmode="numeric" placeholder="100" style="width:120px">
     <div class="lab">リセット</div>
@@ -604,6 +605,7 @@ app.addEventListener('click',e=>{
   if(t.disabled)return;
   if(d.modal){modal=d.modal;resetArm=false;render();return}
   if(d.view){setView(d.view);return}
+  if(d.tee){const[i,v]=d.tee.split(':');{const sel=S.roster.filter(x=>x.on);if(sel[+i])sel[+i].tee=v;if(S.players[+i])S.players[+i].tee=v};save();render();return}
   if(d.end){if(!endArm){endArm=true;render();return}
     const rec={id:Date.now(),count:S.count,players:JSON.parse(JSON.stringify(S.players)),roster:S.roster.filter(x=>x.on).map(x=>({key:x.key,name:x.name,hc:x.hc,on:true})),startIn:false,front:S.front,back:S.back,rate:S.rate,holes:JSON.parse(JSON.stringify(S.holes))};
     HIST.unshift(rec);saveHist();if(window.wghSync)window.wghSync();

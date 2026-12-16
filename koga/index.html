@@ -486,10 +486,12 @@ function renderModal(){
     <input class="inp" id="pn${i}" data-pname="${i}" value="${esc(p.name)}" placeholder="名前" autocomplete="off">
     <input class="inp n" id="ph${i}" data-phc="${i}" value="${esc(p.hc)}" inputmode="numeric" placeholder="HC" aria-label="ハンデ"></div>
     <div class="hint" style="margin:-4px 0 8px 36px"${i>=S.count?' hidden':''}>前半 ${Math.round(Number(p.hc)||0)}・後半 ${Math.round(Number(p.hc)||0)}</div>`).join('');
+  const tf=S.players.slice(0,S.count).map((p,i)=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="flex:0 0 5.5em;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span><div class="seg" style="flex:1">${[['reg','レギュラー'],['back','バック']].map(([v,l])=>`<button class="${(p.tee||'reg')===v?'on':''}" data-tee="${i}:${v}">${l}</button>`).join('')}</div></div>`).join('');
   return `<div class="ov" data-close="1"><div class="sheet" role="dialog" aria-label="設定"><header><h2>設定</h2><button class="x" data-close="1" aria-label="閉じる">×</button></header>
     <div class="lab">人数</div><div class="seg">${[2,3,4].map(k=>`<button class="${S.count===k?'on':''}" data-count="${k}">${k}人</button>`).join('')}</div>
     <div class="lab">名前とハンディキャップ</div>${f}
     <div class="hint">設定のハンデを前半・後半それぞれに適用し、各ハーフでショートを除くホールに、コースHDCPの難しい順に1打ずつ付けます（例：3なら前半3・後半3）。</div>
+    <div class="lab">ティー</div>${tf}<div class="hint" style="margin-top:2px">ハンディキャップの計算に使います。ゲームの点数には関係しません。</div>
     <div class="lab">スタートコース</div><div class="seg"><button class="${!S.startIn?'on':''}" data-start="out">OUTスタート（1番〜）</button><button class="${S.startIn?'on':''}" data-start="in">INスタート（10番〜）</button></div>
     <div class="hint">入れ替えても入力済みスコアはそのまま残ります。ナッソーの前半・後半はプレー順で区切ります。</div>
     <div class="lab">1点あたりの金額（任意）</div><input class="inp n" id="rate" data-rate="1" value="${S.rate||''}" inputmode="numeric" placeholder="100" style="width:120px">
@@ -515,6 +517,7 @@ app.addEventListener('click',e=>{
   if(t.disabled)return;
   if(d.modal){modal=d.modal;resetArm=false;render();return}
   if(d.view){setView(d.view);return}
+  if(d.tee){const[i,v]=d.tee.split(':');if(S.players[+i])S.players[+i].tee=v;save();render();return}
   if(d.end){if(!endArm){endArm=true;render();return}
     const rec={id:Date.now(),count:S.count,players:JSON.parse(JSON.stringify(S.players)),startIn:S.startIn,rate:S.rate,holes:JSON.parse(JSON.stringify(S.holes))};
     HIST.unshift(rec);saveHist();if(window.wghSync)window.wghSync();

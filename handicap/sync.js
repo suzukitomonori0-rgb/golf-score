@@ -23,9 +23,19 @@ function compact(app,rec){
     const name=((rec.players&&rec.players[i]&&rec.players[i].name)||'').trim();if(!name)continue;
     const s=[];
     for(let h=1;h<=18;h++){const H=rec.holes&&rec.holes[h];const v=H&&H.done&&H.s?H.s[i]:null;s.push(v>0?Number(v):null)}
-    players.push({name,s});
+    players.push({name,s,tee:rec.players[i].tee==='back'?'back':'reg'});
   }
   return {uid:app.src+':'+rec.id,src:app.src,date:rec.id,course:app.course,front,back,players,rec};
+}
+// プレーヤーごとのティー：ティーごとに別ラウンドとして送る（1人目と同じティーの組が元のID、もう一方は「:back」「:reg」付き）
+function compactAll(app,rec){
+  const c=compact(app,rec);if(!c.players.length)return [Object.assign(c,{tee:'reg'})];
+  const t0=c.players[0].tee,out=[];
+  for(const t of [t0,t0==='back'?'reg':'back']){
+    const ps=c.players.filter(p=>p.tee===t).map(p=>({name:p.name,s:p.s}));if(!ps.length)continue;
+    out.push(t===t0?Object.assign({},c,{tee:t,players:ps}):{uid:c.uid+':'+t,src:c.src,date:c.date,course:c.course,front:c.front,back:c.back,tee:t,players:ps});
+  }
+  return out;
 }
 
 let busy=false;
@@ -38,7 +48,7 @@ async function push(){
   if(!pending.length)return {sent:0};
   busy=true;
   try{
-    const res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({rounds:pending.map(r=>compact(app,r))})});
+    const res=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({rounds:pending.flatMap(r=>compactAll(app,r))})});
     const j=await res.json();
     if(j&&j.ok){(j.accepted||[]).forEach(u=>sent.add(u));writeJSON(sentKey(app.src),[...sent]);return {sent:j.added||0}}
   }catch(e){}finally{busy=false}
