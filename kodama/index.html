@@ -213,8 +213,9 @@ button.x{border:0;background:var(--sunk);border-radius:999px;width:36px;height:3
 @media (prefers-reduced-motion: no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 
 .mbox{flex:0 0 auto;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px 8px;min-width:0;max-width:40%}
-.mbox .mt{font-size:9.5px;font-weight:900;color:var(--green-ink);background:var(--green);border-radius:3px;padding:0 5px}
+.mbox .mt{line-height:1.5;margin-bottom:1px;white-space:nowrap;font-size:9.5px;font-weight:900;color:var(--green-ink);background:var(--green);border-radius:3px;padding:0 5px}
 .mbox b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mbox .ml{display:flex;gap:6px;align-items:baseline;font-size:11px;white-space:nowrap}.mbox .ml span{color:var(--muted);font-weight:700}.mbox .ml b{font-size:12.5px}.mbox .ml b.pos{color:var(--win)}.mbox .ml b.neg{color:var(--lose)}
 .mbox small{font-size:10px;color:var(--muted);white-space:nowrap}
 .mbox+.carry{margin-left:8px}
 .bcap0{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);line-height:1.2}
@@ -312,11 +313,14 @@ ROSTER.forEach(n=>{if(!S.roster.some(x=>x.key===n))S.roster.push({key:n,name:n,h
 {const ix=n=>{const k=ROSTER.indexOf(n);return k<0?99:k};S.roster.sort((a,b)=>ix(a.key)-ix(b.key))}
 const pname=x=>(x.name||'').trim()||x.key;
 S.roster.forEach(p=>{p.hc=Math.min(36,Math.max(0,Number(p.hc)||0))});
-// 栗原と鈴木の2人が参加しているときだけ、グロスのマッチプレーを集計する
-const MATCH=['栗原','鈴木'];
+// 鈴木が参加しているときは、鈴木と他の各メンバーとのグロスのマッチプレーを集計する
+const MATCH_ME='鈴木';
 function computeMatch(ord){
-  const sel=S.roster.filter(x=>x.on),a=sel.findIndex(x=>x.key===MATCH[0]),b=sel.findIndex(x=>x.key===MATCH[1]);
-  if(a<0||b<0)return null;
+  const sel=S.roster.filter(x=>x.on),b=sel.findIndex(x=>x.key===MATCH_ME);
+  if(b<0)return [];
+  return sel.map((x,a)=>a).filter(a=>a!==b).map(a=>matchOf(ord,a,b));
+}
+function matchOf(ord,a,b){
   let up=0,played=0,closed=null;const res={};
   ord.forEach((h,k)=>{const H=S.holes[h];if(!H.done||closed)return;played++;
     const d=H.s[b]-H.s[a];const w=d>0?a:d<0?b:-1;if(w===a)up++;else if(w===b)up--;res[h]=w;
@@ -463,8 +467,9 @@ function renderHole(C){
   const board=`<div class="bcap0"><span class="live"></span>リアルタイム得点状況</div><div class="board">${sb.map((i,k)=>{const m=C.med[i];
     return `<div class="bd${k===0&&C.bal[i]>0?' top':''}"><div class="bn">${esc(S.players[i].name)}</div><div class="bv ${C.bal[i]>0?'pos':C.bal[i]<0?'neg':''}">${C.bal[i]>0?'+':''}${C.bal[i]}</div>
       <div class="bm">${MKS.map(x=>`<i class="md ${x}${m[x]?'':' off'}">${m[x]||''}</i>`).join('')}${m.d?`<i class="md d">${m.d}</i>`:''}</div>${overCap(C,i)?'<div class="bcap">上限突破</div>':''}</div>`}).join('')}</div>`;
-  const M=C.match;
-  const mt=M&&M.played>0?`<div class="mbox"><span class="mt">マッチ</span><b>${M.closed||M.played===18?(M.lead<0?'引分':esc(S.players[M.lead].name)+' 勝ち'):M.played===0?'開始前':M.up===0?'AS':esc(S.players[M.lead].name)+' '+Math.abs(M.up)+'UP'}</b><small>${M.closed&&M.closed.left>0?`${Math.abs(M.up)}&${M.closed.left}`:M.closed?`${Math.abs(M.up)}UP`:M.played===18||M.played===0?'':`残り${M.left}${Math.abs(M.up)===M.left?'・ドーミー':''}`}</small></div>`:'';
+  const MS=C.match.filter(M=>M.played>0);
+  const mst=M=>{const me=M.b;if(M.closed||M.played===18){return M.lead<0?'分け':M.lead===me?'勝ち':'負け'}return M.up===0?'AS':(M.lead===me?Math.abs(M.up)+'UP':Math.abs(M.up)+'DN')};
+  const mt=MS.length?`<div class="mbox"><span class="mt">${esc(S.players[MS[0].b].name)}のマッチ</span>${MS.map(M=>`<div class="ml"><span>対${esc(S.players[M.a].name)}</span><b class="${M.lead===M.b?'pos':M.lead===M.a?'neg':''}">${mst(M)}</b></div>`).join('')}</div>`:'';
   return `<main class="wrap">${board}
     <div class="holehead"><div class="bigno">${hn(h)}</div>
       <div class="hmeta"><span class="lbl">${S.cur+1}ホール目 / ${CN(cOf(h))}コース</span>
@@ -523,11 +528,11 @@ function renderSum(C,top=''){
     <div class="sec"><h2>順位 · ${doneN}/18ホール確定${C.npc?` · ニアピン流れ${C.npc}`:''}</h2><div class="stand">${stand}</div>
       <div class="hint">勝ち負け＝他の各人との点数の差の合計（全員で合計0）。${S.rate>0?`1点＝${S.rate}プノンペンで換算。`:''}</div></div>
     <div class="sec"><h2>種目別の点数</h2>${brk}</div>
-    ${C.match?(()=>{const M=C.match,A=S.players[M.a].name,B=S.players[M.b].name;let up=0;
+    ${C.match.map(M=>(()=>{const A=S.players[M.a].name,B=S.players[M.b].name;let up=0;
       const rows=ord.map((h,k)=>{const H=S.holes[h];if(!H.done)return '';const w=M.res[h];if(w===undefined)return `<tr${k===9?' class="turn"':''}><td class="l">${CN(cOf(h))}${hn(h)}</td><td class="sc">${H.s[M.a]}</td><td class="sc">${H.s[M.b]}</td><td colspan="2" style="color:var(--muted);font-size:11px">決着後</td></tr>`;
         if(w===M.a)up++;else if(w===M.b)up--;
         return `<tr${k===9?' class="turn"':''}><td class="l">${CN(cOf(h))}${hn(h)}</td><td class="sc${w===M.a?' pos':''}">${H.s[M.a]}</td><td class="sc${w===M.b?' pos':''}">${H.s[M.b]}</td><td>${w===M.a?esc(A):w===M.b?esc(B):'分け'}</td><td style="font-weight:700">${up===0?'AS':(up>0?esc(A):esc(B))+' '+Math.abs(up)+'UP'}</td></tr>`}).join('');
-      return `<div class="sec"><h2>マッチプレー ${esc(A)} vs ${esc(B)}（グロス）</h2><div class="result" style="margin:0 0 8px">${M.txt}</div>${rows?`<div class="tw"><table><thead><tr><th class="l">H</th><th>${esc(A)}</th><th>${esc(B)}</th><th>勝ち</th><th>状況</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}</div>`})():''}
+      return `<div class="sec"><h2>マッチプレー ${esc(A)} vs ${esc(B)}（グロス）</h2><div class="result" style="margin:0 0 8px">${M.txt}</div>${rows?`<div class="tw"><table><thead><tr><th class="l">H</th><th>${esc(A)}</th><th>${esc(B)}</th><th>勝ち</th><th>状況</th></tr></thead><tbody>${rows}</tbody></table></div>`:''}</div>`})()).join('')}
     <div class="sec"><h2>スコアカード</h2>${card}</div>
     ${S.view==='sum'?(doneN>0?`<button class="btn pri" data-end="1" style="width:100%;margin-top:22px;${endArm?'background:var(--flag);border-color:var(--flag);color:var(--flag-ink)':''}">${endArm?(doneN<18?`まだ${18-doneN}ホール未確定です。もう一度押すと${doneN}ホールで終了します`:'もう一度押すと保存してゲームをリセットします'):(doneN<18?`ここで終了する（${doneN}/18ホール）`:'全て確定して終了')}</button>
       ${endArm?'<button class="btn" data-endcancel="1" style="width:100%;margin-top:8px">キャンセル</button>':''}
